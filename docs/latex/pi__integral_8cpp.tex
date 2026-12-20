@@ -1,0 +1,28 @@
+\doxysection{pi\+\_\+integral.\+cpp File Reference}
+\hypertarget{pi__integral_8cpp}{}\label{pi__integral_8cpp}\index{pi\_integral.cpp@{pi\_integral.cpp}}
+
+
+Wielowatkowe obliczanie liczby PI metoda calkowania numerycznego.  
+
+
+{\ttfamily \+\#include $<$chrono$>$}\newline
+{\ttfamily \+\#include $<$cstdint$>$}\newline
+{\ttfamily \+\#include $<$cstdlib$>$}\newline
+{\ttfamily \+\#include $<$iomanip$>$}\newline
+{\ttfamily \+\#include $<$iostream$>$}\newline
+{\ttfamily \+\#include $<$thread$>$}\newline
+{\ttfamily \+\#include $<$vector$>$}\newline
+\doxysubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{pi__integral_8cpp_a0ddf1224851353fc92bfbff6f499fa97}\label{pi__integral_8cpp_a0ddf1224851353fc92bfbff6f499fa97} 
+int {\bfseries main} (int argc, char \texorpdfstring{$\ast$}{*}argv\+[$\,$]\+)
+\end{DoxyCompactItemize}
+
+
+\doxysubsection{Detailed Description}
+Wielowatkowe obliczanie liczby PI metoda calkowania numerycznego. 
+
+Liczymy calke oznaczona: PI = integral\+\_\+0\texorpdfstring{$^\wedge$}{\string^}1 4/(1+x\texorpdfstring{$^\wedge$}{\string^}2) dx metoda prostokatow (punkt srodkowy). Przedzial \+[0,1] dzielimy na N rownych podprzedzialow, a prace rozdzielamy na T watkow (std::\+thread, na systemach POSIX realizowane przez pthread).
+
+Uzycie: ./\+pi\+\_\+integral $<$\+N$>$ $<$liczba\+\_\+watkow$>$ 
