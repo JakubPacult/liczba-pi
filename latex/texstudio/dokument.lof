@@ -1,0 +1,11 @@
+\babel@toc {polish}{}\relax 
+\contentsline {figure}{\numberline {{2}.1}{\ignorespaces Metoda punktu środkowego dla $N=4$: pola prostokątów przybliżają pole pod krzywą.}}{7}{figure.caption.2}%
+\contentsline {figure}{\numberline {{3}.1}{\ignorespaces Schemat blokowy programu.}}{12}{figure.caption.11}%
+\contentsline {figure}{\numberline {{3}.2}{\ignorespaces Przebieg wątków: równoległe sumowanie bloków i łączenie wyników po \texttt {join}.}}{12}{figure.caption.12}%
+\contentsline {figure}{\numberline {{4}.1}{\ignorespaces Czas obliczeń w zależności od liczby wątków (trzy wartości $N$).}}{18}{figure.caption.21}%
+\contentsline {figure}{\numberline {{4}.2}{\ignorespaces Menedżer zadań, zakładka Wydajność $\rightarrow $ Procesor: wykres obciążenia logicznych procesorów podczas pracy z p = 1 (jeden rdzeń blisko 100\%, reszta niemal bezczynna).}}{19}{figure.caption.23}%
+\contentsline {figure}{\numberline {{4}.3}{\ignorespaces Menedżer zadań: wszystkie rdzenie logiczne obciążone blisko 100\%; widoczne: częstotliwość, liczba wątków i procesów, czas działania.}}{19}{figure.caption.24}%
+\contentsline {figure}{\numberline {{4}.4}{\ignorespaces Menedżer zadań $\rightarrow $ Szczegóły: proces pi\_integral.exe z kolumną \enquote {Wątki} (np. 12) i użyciem CPU.}}{20}{figure.caption.25}%
+\contentsline {figure}{\numberline {{4}.5}{\ignorespaces Ocena rozwiązania przez drugi czat (Gemini).}}{22}{figure.caption.26}%
+\contentsline {figure}{\numberline {{4}.6}{\ignorespaces Strona w pliku latex.pdf}}{23}{figure.caption.27}%
+\contentsline {figure}{\numberline {{4}.7}{\ignorespaces Widok repozytorium w serwisie GitHub}}{24}{figure.caption.28}%

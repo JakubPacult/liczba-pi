@@ -1,0 +1,136 @@
+\newpage
+\section{Implementacja}\label{sec:impl}
+%Opisać implementacje algorytmu/programu. Pokazać ciekawe fragmenty kodu
+%Opisać powstałe wyniki (algorytmu/nrzędzia)
+
+Pełne listingi znajdują się w dodatku (listingi~\ref{lst:cpp} i~\ref{lst:py}). Poniżej omówiono najważniejsze fragmenty.
+
+\subsection{Program C++}
+\paragraph*{Funkcja podcałkowa.} Funkcja \texttt{f} jest oznaczona \texttt{inline}, aby kompilator mógł wstawić ją do pętli.
+\begin{lstlisting}[style=cpp,caption={Funkcja podcałkowa $f(x)=4/(1+x^2)$}]
+	static inline double f(double x) { return 4.0 / (1.0 + x * x); }
+\end{lstlisting}
+
+\paragraph*{Wyrażenie lambda -- praca wątku.} Lambda przechwytuje wektor wyników częściowych przez referencję, a krok $h$ przez wartość.
+Każdy wątek sumuje w zmiennej lokalnej \texttt{local} i dopiero na końcu zapisuje wynik do \texttt{partial[id]}. Dzięki temu
+nie ma wyścigu danych ani blokad (mutex), a także unikamy zjawiska \emph{false sharing} (wielokrotnych zapisów do sąsiednich
+komórek tej samej linii pamięci podręcznej).
+\begin{lstlisting}[style=cpp,caption={Lambda wykonywana przez wątek}]
+	auto worker = [&partial, h](unsigned id, std::uint64_t begin, std::uint64_t end) {
+		double local = 0.0;
+		for (std::uint64_t i = begin; i < end; ++i)
+		local += f((static_cast<double>(i) + 0.5) * h);
+		partial[id] = local;
+	};
+\end{lstlisting}
+
+\paragraph*{Podział zakresu i uruchomienie wątków.} Zakres dzielony jest zgodnie z wzorem z rozdz.~\ref{sec:analiza}
+($q$ i $r$); reszta z dzielenia jest rozdzielana na pierwsze $r$ wątków.
+\begin{lstlisting}[style=cpp,caption={Podział pracy i tworzenie wątków}]
+	const std::uint64_t base = n / threads, rest = n % threads;
+	std::uint64_t begin = 0;
+	for (unsigned t = 0; t < threads; ++t) {
+		const std::uint64_t len = base + (t < rest ? 1 : 0);
+		pool.emplace_back(worker, t, begin, begin + len);
+		begin += len;
+	}
+	for (auto& th : pool) th.join();
+\end{lstlisting}
+
+\paragraph*{Pomiar czasu.} Użyto \texttt{std::chrono::steady\_clock} (zegar monotoniczny, odporny na zmiany czasu systemowego);
+mierzony jest czas od utworzenia pierwszego wątku do zsumowania wyników.
+\paragraph*{Typy.} Liczba podziałów to \texttt{std::uint64\_t}, bo $3\cdot10^9$ przekracza zakres 32-bitowego \texttt{int} ($\approx2{,}1\cdot10^9$).
+Dokładność: wyniki częściowe zapisano w \texttt{double}; dla poprawy dokładności możliwe jest sumowanie Kahana lub \texttt{long double}.
+
+\subsection{Skrypt Python}
+Najważniejsza funkcja uruchamia program i parsuje wynik.
+\begin{lstlisting}[style=py,caption={Uruchomienie programu C++ z Pythona}]
+	def run(exe, n, t):
+	out = subprocess.run([exe, str(n), str(t)], capture_output=True,
+	text=True, check=True).stdout
+	return float(re.search(r"czas\[s\]=([\d.eE+-]+)", out).group(1)), \
+	float(re.search(r"PI=([\d.]+)", out).group(1))
+\end{lstlisting}
+Uwaga: przy wykresie użyto backendu \texttt{Agg}, aby skrypt działał także bez środowiska graficznego.
+
+
+\subsection{Środowisko testowe}
+\begin{table}[H]\centering
+	\begin{tabular}{p{5.5cm}p{8cm}}\toprule
+		Parametr & Wartość \\\midrule
+		Procesor & Ryzen 5 5600X \\
+		Rdzenie fizyczne / logiczne & 6/12 \\
+		Częstotliwość bazowa / boost & 3.7GHz / 4.7GHz \\
+		Pamięć RAM & 16 GB \\
+		System operacyjny & Windows 11 Pro \\
+		Kompilator & MSVC 19.51.36260 \\\bottomrule
+	\end{tabular}
+	\caption{Parametry komputera, na którym wykonano testy.}\label{tab:sprzet}
+\end{table}
+
+\subsection{Wyniki testów}
+Testy wykonano dla $N=10^8$, $10^9$ i $3\cdot10^9$ oraz $p=1,\dots,50$ wątków.
+Tabele poniżej są generowane skryptem \texttt{make\_table.py} z pliku \texttt{results.csv}.
+
+
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=0.8\textwidth]{rys/wykres.png} % 4. Wstawienie i skalowanie
+	\caption{Czas obliczeń w zależności od liczby wątków (trzy wartości $N$).} % 5. Podpis
+	\label{fig:wykres} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+
+
+\paragraph*{Dokładność.} Dla każdego $N$ wyznaczona wartość różni się od $\pi$ o ok.\ $10^{-13}$--$10^{-12}$ (por.\ \texttt{results.csv}, kolumna
+\texttt{pi}). Jak wykazano w rozdz.~\ref{sec:analiza}, błąd metody ($\le h^2/3$) jest znacznie mniejszy, więc dominuje błąd zaokrągleń. Przykładowo w~przeprowadzonych przebiegach uzyskano przybliżenia rzędu \texttt{3.14159265358979...}.
+
+\subsection{Obserwacja zasobów komputera (Menedżer zadań)}
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/menedzer-cpu-1watek.png} % 4. Wstawienie i skalowanie
+	\caption{Menedżer zadań, zakładka Wydajność $\rightarrow$ Procesor: wykres obciążenia logicznych procesorów podczas pracy z p = 1 (jeden rdzeń blisko 100\%, reszta niemal bezczynna).} % 5. Podpis
+	\label{fig:1-watek} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/menedzer-cpu-wiele.png} % 4. Wstawienie i skalowanie
+	\caption{Menedżer zadań: wszystkie rdzenie logiczne obciążone blisko 100\%; widoczne: częstotliwość, liczba wątków i procesów, czas działania.} % 5. Podpis
+	\label{fig:wiele-watek} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/menedzer-szczegoly.png} % 4. Wstawienie i skalowanie
+	\caption{Menedżer zadań $\rightarrow$ Szczegóły: proces pi\_integral.exe z kolumną \enquote{Wątki} (np. 12) i użyciem CPU.} % 5. Podpis
+	\label{fig:menedzer} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+
+
+\begin{itemize}
+	\item \textbf{Liczba używanych rdzeni i wątków:} Przy $p = 1$ aktywny jest w~zasadzie pojedynczy wątek logiczny (użycie CPU oscyluje wokół ok.~8--10\% całości układu, co odpowiada jednemu rdzeniowi/włóknu), podczas gdy pozostałe procesory logiczne pozostają bezczynne. Wraz ze wzrostem liczby wątków roboczych do~12 obciążane są wszystkie rdzenie logiczne (zakładka \textit{Szczegóły} potwierdza wzrost liczby wątków procesu do~zadanego poziomu, z~uwzględnieniem wątków pomocniczych środowiska uruchomieniowego). Powyżej~12 wątków (np. do~50) harmonogram systemu Windows przeplata wątki na tych samych 12~jednostkach logicznych, co zwiększa narzut na przełączanie kontekstu.
+	\item \textbf{Różnice między rdzeniami:} W~trybie jednowątkowym widoczna jest wyraźna asymetria -- jeden procesor logiczny osiąga wartości bliskie 100\%, a~pozostałe są niemal nieobciążone. Przy pracy wielowątkowej (do~12~wątków) obciążenie wyrównuje się między wszystkimi rdzeniami, choć drobne różnice wynikają z~zadań w~tle systemu operacyjnego, przerwań oraz nierównomiernego domykania wątków pod koniec przedziału całkowania.
+	\item \textbf{Częstotliwość i throttling:} W~przypadku poprawnego chłodzenia i~zasilania na platformie Ryzen~5~5600X (Gigabyte AORUS B450 Elite) nie powinien występować wyraźny \textit{thermal throttling}. Przy obciążeniu wielowątkowym taktowanie bywa jednak nieco niższe niż szczytowe \textit{boost} jednordzeniowe (typowe dla limitów PPT/TDC/EDC oraz temperatury pakietu), co należy zweryfikować bezpośrednio na własnych zrzutach z~Menedżera zadań.
+\end{itemize}
+\newpage
+
+\subsection{Weryfikacja algorytmu przez drugi czat}
+Kod programu \texttt{pi\_integral.cpp} poddano niezależnej weryfikacji w~drugim czacie AI (Gemini - Gamma 4, 20.12.2026). Model uznał algorytm za poprawny pod względem matematycznym oraz współbieżnym: potwierdził brak wyścigów danych (\textit{data race}), brak wycieków pamięci, poprawne sumowanie lokalne w~wyrażeniu lambda oraz równomierny podział przedziału $[0,1]$ z~uwzględnieniem reszty z~dzielenia. Jako główne uwagi wskazano brak jawnego nagłówka \texttt{<cmath>} dla \texttt{std::abs} (ryzyko błędu kompilacji na części konfiguracji), ograniczoną walidację błędów parsowania argumentów \texttt{argv} (\texttt{strtoull}/\texttt{strtoul}) oraz możliwość doprecyzowania komentarzy Doxygen. W~wersji testowej uwagi te \todo{wpisz: uwzględniono / częściowo uwzględniono / pozostawiono bez zmian i podaj powód} (w~załączonym kodzie źródłowym nagłówek \texttt{<cmath>} wymaga dopisania przed kompilacją produkcyjną).
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/czat2-ocena.png} % 4. Wstawienie i skalowanie
+	\caption{Ocena rozwiązania przez drugi czat (Gemini).} % 5. Podpis
+	\label{fig:ocena} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+
+\subsection{Dokumentacja Doxygen i repozytorium GitHub}
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/latex.png} % 4. Wstawienie i skalowanie
+	\caption{Strona w pliku latex.pdf} % 5. Podpis
+	\label{fig:doxygen} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}
+\begin{figure} % 2. Otoczenie obrazka i sugestia położenia
+	\centering % 3. Wyśrodkowanie zdjęcia
+	\includegraphics[width=1\textwidth]{rys/github.png} % 4. Wstawienie i skalowanie
+	\caption{Widok repozytorium w serwisie GitHub} % 5. Podpis
+	\label{fig:github} % 6. Etykieta do odwołań w tekście (np. \ref{fig:moje_zdjecie})
+\end{figure}

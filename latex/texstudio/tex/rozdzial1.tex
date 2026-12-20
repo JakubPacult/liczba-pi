@@ -1,0 +1,45 @@
+\newpage
+\section{Ogólne określenie wymagań}\label{sec:wymagania}
+%Określenie celu pracy, co chcemy uzyskać, jakie przewidujemy wyniki
+
+\subsection{Cel pracy}
+Celem projektu jest napisanie, z pomocą czatu opartego na sztucznej inteligencji (AI), programu
+wielowątkowego w języku C++, który wyznacza przybliżoną wartość liczby $\pi$ metodą całkowania
+numerycznego całki oznaczonej oraz zbadanie, jak liczba wątków wpływa na czas obliczeń.
+Projekt ma też charakter badawczy: oceniamy, jak dobrze AI radzi sobie z generowaniem kodu
+(poprawność merytoryczna, kompilacja, uruchomienie, liczba iteracji poprawek) oraz jakie
+zagrożenia i korzyści niesie jej stosowanie w programowaniu.
+
+\subsection{Wymagania funkcjonalne}
+\begin{enumerate}[label=\textbf{WF\arabic*.}]
+	\item Program oblicza $\pi$ jako całkę oznaczoną z wybranej funkcji.
+	\item Użytkownik ustawia \emph{liczbę podziałów} przedziału całkowania $N$ (np. $10^8$, $10^9$, $3\cdot10^9$).
+	\item Użytkownik ustawia \emph{liczbę wątków} $p$ (w testach od 1 do 50).
+	\item Zrównoleglenie wykonano biblioteką wątków działającą w systemach zgodnych z POSIX (\texttt{std::thread}/pthread).
+	\item Kod napisano w C++ z użyciem wyrażeń lambda.
+	\item Program wypisuje w terminalu wynik oraz czas obliczeń.
+	\item Skrypt w Pythonie automatycznie uruchamia program dla różnych $N$ i $p$ oraz rysuje wykres
+	czasu w zależności od liczby wątków (trzy krzywe).
+\end{enumerate}
+
+\subsection{Wymagania niefunkcjonalne i dokumentacyjne}
+\begin{itemize}
+	\item Brak błędów i ostrzeżeń kompilacji, brak wycieków pamięci i wyścigów danych.
+	\item Dokumentacja w \LaTeX{} (z promptami użytymi do wygenerowania kodu), dokumentacja kodu w Doxygen,
+	projekt w repozytorium GitHub.
+	\item Opis wyniku oceny algorytmu przez \emph{drugi} (niezależny) czat.
+	\item Wykres, tabele i zrzuty z Menedżera zadań (obciążenie CPU, rdzenie, wątki, częstotliwość).
+\end{itemize}
+
+\subsection{Przewidywane wyniki}
+Obliczanie sumy prostokątów należy do problemów \emph{trywialnie równoległych} (ang. \emph{embarrassingly parallel}):
+poszczególne podprzedziały są niezależne, a komunikacja ogranicza się do zsumowania wyników częściowych.
+Przewidujemy zatem, że:
+\begin{itemize}
+	\item czas obliczeń będzie malał niemal proporcjonalnie do liczby wątków, aż do liczby rdzeni (logicznych) procesora;
+	\item powyżej tej liczby czas przestanie maleć (a może nieznacznie wzrosnąć z powodu kosztu tworzenia i przełączania wątków);
+	\item wartość $\pi$ będzie zgodna z $3{,}14159265358979\ldots$ z dokładnością ok. $10^{-12}$--$10^{-13}$,
+	ograniczoną arytmetyką \texttt{double}, a nie metodą (por. rozdz.~\ref{sec:analiza});
+	\item czas będzie rósł liniowo z $N$ (dla $N=3\cdot10^9$ ok.\ 30 razy dłużej niż dla $N=10^8$).
+\end{itemize}
+Brak spadku czasu przy zwiększaniu liczby wątków (na maszynie wielordzeniowej) będzie sygnałem błędu algorytmicznego.

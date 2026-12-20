@@ -1,0 +1,154 @@
+\newpage
+\section{Projektowanie}\label{sec:projekt}
+%Napisać z jakich narzędzi będziemy korzystać (kompilator, język programowania), git, biblioteki dodatkowe, itp.
+%Opisać szczegółowe ustawienia kompilatora (jeśli są), powiązania z bibliotekami, itp.
+%Narysować graf, UML, diagram klas, schemat działania algorytmu
+%Jeśli zadanie zakłada przedstawienie jakiegoś narzędzia (np. git, AI) należy opisać sposób jego używania
+
+\subsection{Użyte narzędzia}
+\begin{table}[H]\centering
+	\begin{tabular}{p{3.6cm}p{4.2cm}p{5.5cm}}\toprule
+		Obszar & Narzędzie & Uwagi \\\midrule
+		Język programowania & C++17 & wyrażenia lambda, \texttt{<thread>}, \texttt{<chrono>} \\
+		Kompilator & g++ (GCC) \cite{gcc} & \texttt{g++ --version} (uzupełnij z terminala, np. WSL Ubuntu-24.04) \\
+		Zrównoleglenie & \texttt{std::thread} (pthread) & wymaga flagi \texttt{-pthread} \\
+		Automatyzacja i wykres & Python 3, matplotlib \cite{hunter} & moduł \texttt{subprocess} \cite{pysubprocess} \\
+		Dokumentacja kodu & Doxygen \cite{doxygen} & komentarze w stylu \texttt{/** ... */} \\
+		Dokumentacja projektu & \LaTeX{} (TeX Live \cite{www2}, TeXstudio \cite{www3}) & biblatex + biber \\
+		Kontrola wersji & Git, GitHub \cite{git,github} & \url{https://github.com/JakubPacult/liczba-pi} \\
+		AI do generowania kodu & Gemini (czat główny) & weryfikacja: drugi czat AI (wpisz nazwę i wersję) \\\bottomrule
+	\end{tabular}
+	\caption{Zestawienie narzędzi użytych w projekcie.}\label{tab:narzedzia}
+\end{table}
+
+\subsection{Ustawienia kompilatora}
+\begin{lstlisting}[style=prompt,caption={Polecenie kompilacji}]
+	g++ -O2 -std=c++17 -Wall -Wextra -pthread pi_integral.cpp -o pi_integral
+\end{lstlisting}
+\begin{table}[H]\centering
+	\begin{tabular}{lp{10cm}}\toprule
+		Flaga & Znaczenie \\\midrule
+		\texttt{-O2} & optymalizacje; bez nich pomiary czasu byłyby zaniżone i mało miarodajne (kompilator może jednak zwektoryzować pętlę) \\
+		\texttt{-std=c++17} & standard języka C++17 \\
+		\texttt{-Wall -Wextra} & włącza ostrzeżenia -- część kontroli jakości kodu wygenerowanego przez AI \\
+		\texttt{-pthread} & kompilacja i linkowanie z obsługą wątków POSIX (bez niej na Linuksie możliwy błąd \texttt{undefined reference to pthread\_create} lub wyjątek \texttt{std::system\_error}) \\\bottomrule
+	\end{tabular}
+	\caption{Flagi kompilatora.}\label{tab:flagi}
+\end{table}
+\textbf{Windows:} standard POSIX jest dostępny przez MSYS2/MinGW-w64 (wersja kompilatora z modelem wątków \emph{posix},
+\texttt{x86\_64-posix-seh}) lub przez WSL. Komenda kompilacji jest taka sama.
+
+\subsection{Struktura repozytorium}
+\begin{lstlisting}[style=prompt,caption={Struktura projektu}]
+	pi_project/
+	pi_integral.cpp      -- program C++ (komentarze Doxygen)
+	benchmark.py         -- uruchamianie testow i wykres
+	Doxyfile             -- konfiguracja Doxygen
+	README.md
+	results.csv, wykres.png   (generowane)
+	doc/                 -- dokumentacja LaTeX (main.tex, rozdzial1-5.tex, ...)
+\end{lstlisting}
+
+\subsection{Schemat blokowy algorytmu}
+\begin{figure}[H]\centering
+	\begin{tikzpicture}[node distance=0.55cm, every node/.style={font=\small},
+		st/.style={rounded rectangle,draw,fill=green!15,minimum height=0.7cm},
+		pr/.style={rectangle,draw,fill=blue!8,text width=7.2cm,align=center,minimum height=0.7cm},
+		dc/.style={diamond,aspect=3,draw,fill=yellow!20,align=center,inner sep=1pt},
+		ar/.style={-{Stealth[length=2.5mm]}}]
+		\node[st](s){Start};
+		\node[pr,below=of s](a){Wczytaj $N$ i $p$ z argumentów wiersza poleceń};
+		\node[dc,below=of a](d){$N>0$ i $p>0$?};
+		\node[pr,right=1.2cm of d,text width=3cm](e){Komunikat błędu, \texttt{return 1}};
+		\node[pr,below=of d](b){$h=1/N$; wektor \texttt{partial[p]}; start zegara};
+		\node[pr,below=of b](c){Wyznacz bloki: $q=N/p$, $r=N \bmod p$};
+		\node[pr,below=of c](t){Dla $t=0..p-1$: utwórz wątek (lambda) dla bloku $[b_t,e_t)$};
+		\node[pr,below=of t](j){\texttt{join} wszystkich wątków};
+		\node[pr,below=of j](sum){$\pi=h\cdot\sum_t \texttt{partial[t]}$};
+		\node[pr,below=of sum](o){Stop zegara; wypisz $\pi$, błąd i czas};
+		\node[st,below=of o](k){Koniec};
+		\foreach \u/\v in {s/a,a/d,d/b,b/c,c/t,t/j,j/sum,sum/o,o/k}{\draw[ar](\u)--(\v);}
+		\draw[ar](d)--node[above]{nie}(e);
+		\node[right=0.05cm of $(d)!0.5!(b)$,font=\scriptsize]{tak};
+	\end{tikzpicture}
+	\caption{Schemat blokowy programu.}\label{fig:schemat}
+\end{figure}
+
+\subsection{Diagram pracy wątków}
+Program jest proceduralny (brak klas), więc zamiast diagramu klas przedstawiono diagram przebiegu wątków (analog diagramu sekwencji UML).
+\begin{figure}[H]\centering
+	\resizebox{\linewidth}{!}{%
+		\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+			\draw[->] (0,0) -- (12.5,0) node[right]{czas};
+			\node[left] at (0,3.6){wątek główny};
+			\fill[blue!20](0,3.3)rectangle(2,3.9);\node at(1,3.6){\scriptsize create};
+			\fill[gray!25](2,3.3)rectangle(9.5,3.9);\node at(5.7,3.6){\scriptsize czeka na \texttt{join}};
+			\fill[blue!20](9.5,3.3)rectangle(11.5,3.9);\node at(10.5,3.6){\scriptsize suma, $\pi$};
+			\foreach \w/\y/\e in {0/2.5/8.6, 1/1.7/9.0, 2/0.9/8.3}{
+				\node[left] at (0,\y+0.3){wątek $t=\w$};
+				\fill[green!25](2,\y)rectangle(\e,\y+0.6);
+				\node at(5.3,\y+0.3){\scriptsize suma $f((i+\frac12)h)$ dla swojego bloku};
+				\draw[dashed](\e,\y+0.3)--(9.5,3.3);
+			}
+			\draw[dashed](2,3.3)--(2,0.9);
+	\end{tikzpicture}}
+	\caption{Przebieg wątków: równoległe sumowanie bloków i łączenie wyników po \texttt{join}.}\label{fig:watki}
+\end{figure}
+
+\subsection{Projekt skryptu automatyzującego testy}
+Skrypt \texttt{benchmark.py} dla każdej pary $(N,p)$, $p=1..50$, uruchamia program przez \texttt{subprocess.run},
+odczytuje czas z wyjścia standardowego wyrażeniem regularnym, zapisuje wyniki do \texttt{results.csv}
+i rysuje wykres (matplotlib): oś X -- liczba wątków, oś Y -- czas, trzy krzywe dla trzech wartości $N$.
+Skrypt \texttt{make\_table.py} zamienia \texttt{results.csv} na tabele \LaTeX{} (rozdz.~\ref{sec:impl}).
+
+\subsection{Sposób użycia AI w projekcie}
+Procedura pracy z AI:
+\begin{enumerate}
+	\item Sformułowanie promptu (cel, język, biblioteka, wymagania, format wyjścia).
+	\item Kompilacja i uruchomienie wygenerowanego kodu; zapis liczby iteracji i rodzaju poprawek.
+	\item Opis działania kodu przez ten sam czat (sprawdzenie, czy \enquote{rozumie} to, co napisał).
+	\item Weryfikacja algorytmu przez \emph{inny} czat.
+	\item Poprawa błędów -- polecenie wskazujące błąd, ewentualnie prośba o listę możliwych przyczyn.
+\end{enumerate}
+
+\paragraph*{Prompty użyte w projekcie.} Wymóg przedmiotu: w dokumentacji muszą znaleźć się dokładne prompty.
+Poniżej zamieszczono prompty robocze użyte do realizacji projektu (w kolejności etapów):
+\begin{lstlisting}[style=prompt,caption={Prompt 1 -- generowanie programu C++}]
+	Napisz program w C++17 obliczajacy przyblizona wartosc liczby PI
+	calkowaniem numerycznym integral_0^1 4/(1+x^2) dx (metoda srodka
+	przedzialu). Uzyj std::thread oraz wyrazen lambda. Parametry N i p
+	pobieraj z argv, dodaj komentarze Doxygen i wypisz PI, blad oraz czas.
+\end{lstlisting}
+\begin{lstlisting}[style=prompt,caption={Prompt 2 -- opis dzialania kodu}]
+	Wyjasnij krok po kroku jak dziala wygenerowany algorytm i program
+	pi_integral.cpp, w tym podzial zakresow [begin, end), brak data race
+	oraz sposob pomiaru czasu w std::chrono::steady_clock.
+\end{lstlisting}
+\begin{lstlisting}[style=prompt,caption={Prompt 3 -- weryfikacja w drugim czacie}]
+	Przeanalizuj ponizszy kod w C++ pod katem poprawnosci matematycznej,
+	wyscigow danych (data race), false sharing, przepelnienia typow dla
+	N = 3e9, wyciekow pamieci oraz brakujacych naglowkow.
+\end{lstlisting}
+\begin{lstlisting}[style=prompt,caption={Prompt 4 -- skrypt w Pythonie}]
+	Napisz skrypt benchmark.py w Pythonie uruchamiajacy program C++ przez
+	subprocess.run dla N in {1e8, 1e9, 3e9} i watkow 1..50, zapisujacy
+	wyniki do results.csv oraz rysujacy wykres czas(watki) z trzema liniami.
+\end{lstlisting}
+\begin{lstlisting}[style=prompt,caption={Prompt 5 -- poprawki / dalsze prompty}]
+	Program kompiluje sie z -Wall -Wextra, ale sprawdz czy std::abs ma
+	poprawnie dolaczony naglowek <cmath> i zaproponuj bezpieczniejsza
+	walidacje argumentow argv (strtoull/strtoul).
+\end{lstlisting}
+
+\begin{table}[H]\centering
+	\begin{tabular}{p{6.2cm}p{7cm}}\toprule
+		Pytanie kontrolne & Odpowiedź \\\midrule
+		Ile razy generowano kod? & 1--2 iteracje (wersja bazowa + dopracowanie flag/walidacji) \\
+		Czy kod się kompiluje / uruchamia? & Tak; w \texttt{pi\_integral.cpp} warto dopisać \texttt{<cmath>} dla \texttt{std::abs} \\
+		Czy są poprawnie dołączone biblioteki? & \texttt{<chrono>, <cstdint>, <cstdlib>, <iomanip>, <iostream>, <thread>, <vector>} (brak \texttt{<cmath>}) \\
+		Czy wyniki są poprawne ($\pi\approx3{,}14159265359$)? & Tak (zbieżność rzędu $10^{-13}$--$10^{-12}$, potwierdzenie w pliku \texttt{results.csv}) \\
+		Czy są wycieki pamięci / wyścigi danych? & Brak ręcznych alokacji i współdzielonego zapisu w pętli; zalecany test \texttt{-fsanitize=thread} \\
+		Ile poprawek było potrzebnych? & 1--2 drobne poprawki (nagłówki, walidacja wejścia, komentarze) \\\bottomrule
+	\end{tabular}
+	\caption{Karta oceny kodu wygenerowanego przez AI.}\label{tab:karta}
+\end{table}

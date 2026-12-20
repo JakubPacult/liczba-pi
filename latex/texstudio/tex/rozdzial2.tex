@@ -1,0 +1,125 @@
+\newpage
+\section{Analiza problemu}\label{sec:analiza}
+%Napisać gdzie używa się tego algorytmu
+%Opisać sposób działania programu/algorytmu
+%Napisać spsoób wykorzystania algorytmu po przez wykonanie przykładu
+%Jeśli zadanie zakłada przedstawienie jakiegoś narzędzia (np. git, AI) należy opisać narzędzie
+
+\subsection{Zastosowania całkowania numerycznego i zrównoleglenia}
+Całkowanie numeryczne (kwadratury) stosuje się wszędzie tam, gdzie całki nie da się wyznaczyć analitycznie:
+w fizyce i inżynierii (praca, energia, pola), statystyce (wartości oczekiwane, dystrybuanty),
+grafice komputerowej (oświetlenie globalne), finansach (wycena instrumentów pochodnych)
+czy w przetwarzaniu sygnałów \cite{burden}. Wyznaczanie $\pi$ jest klasycznym, dydaktycznym
+przykładem, na którym demonstruje się równoległość: obliczenia są niezależne, więc dobrze
+nadają się do testowania skalowalności programów wielowątkowych, w tym do prostego
+\emph{benchmarku} procesora \cite{williams}.
+
+\subsection{Podstawy matematyczne}
+Skoro $\frac{d}{dx}\arctan x = \frac{1}{1+x^2}$, to
+\begin{equation}
+	\pi \;=\; 4\arctan 1 \;=\; \int_{0}^{1}\frac{4}{1+x^{2}}\,dx .
+	\label{eq:pi}
+\end{equation}
+Całkę z równania~\eqref{eq:pi} przybliżamy \emph{metodą punktu środkowego}. Przedział $[0,1]$ dzielimy na $N$ równych
+podprzedziałów o szerokości $h=1/N$, a pole pod krzywą zastępujemy sumą pól prostokątów o wysokości równej wartości
+funkcji w środku podprzedziału:
+\begin{equation}
+	\pi \approx h\sum_{i=0}^{N-1} f\!\left(\left(i+\tfrac12\right)h\right),
+	\qquad f(x)=\frac{4}{1+x^2}.
+	\label{eq:midpoint}
+\end{equation}
+
+\paragraph*{Błąd metody.} Dla funkcji klasy $C^2$ błąd złożonej kwadratury punktu środkowego wynosi
+$|E|\le \frac{(b-a)\,h^2}{24}\max|f''|$ \cite{burden}. Tutaj
+$f''(x)=\dfrac{24x^2-8}{(1+x^2)^3}$, więc $\max_{[0,1]}|f''|=8$ (dla $x=0$) i
+\begin{equation}
+	|E| \le \frac{h^2}{3}.
+	\label{eq:blad}
+\end{equation}
+Dla $N=10^8$ mamy $h=10^{-8}$ i $|E|\le 3{,}3\cdot10^{-17}$, czyli błąd metody jest mniejszy od precyzji
+\texttt{double} ($\approx 2{,}2\cdot10^{-16}$). W praktyce o błędzie wyniku decyduje więc akumulacja błędów zaokrągleń
+sumowania, a nie sama metoda; to wyjaśnia, dlaczego zwiększanie $N$ nie poprawia dokładności w nieskończoność.
+
+\begin{figure}[H]\centering
+	\begin{tikzpicture}
+		\begin{axis}[width=0.8\linewidth,height=6.2cm,xlabel={$x$},ylabel={$f(x)=4/(1+x^2)$},
+			xmin=0,xmax=1,ymin=0,ymax=4.4,grid=major]
+			\addplot[domain=0:1,samples=100,thick,blue]{4/(1+x^2)};
+			\draw[fill=red!20,opacity=.7] (axis cs:0,0) rectangle (axis cs:0.25,3.9385);
+			\fill[red] (axis cs:0.125,3.9385) circle (1.8pt);
+			\draw[fill=red!20,opacity=.7] (axis cs:0.25,0) rectangle (axis cs:0.5,3.5068);
+			\fill[red] (axis cs:0.375,3.5068) circle (1.8pt);
+			\draw[fill=red!20,opacity=.7] (axis cs:0.5,0) rectangle (axis cs:0.75,2.8764);
+			\fill[red] (axis cs:0.625,2.8764) circle (1.8pt);
+			\draw[fill=red!20,opacity=.7] (axis cs:0.75,0) rectangle (axis cs:1,2.2655);
+			\fill[red] (axis cs:0.875,2.2655) circle (1.8pt);
+		\end{axis}
+	\end{tikzpicture}
+	\caption{Metoda punktu środkowego dla $N=4$: pola prostokątów przybliżają pole pod krzywą.}
+	\label{fig:prostokaty}
+\end{figure}
+
+\subsection{Przykład ręczny ($N=4$)}
+Przyjmijmy $N=4$, więc $h=0{,}25$, a środki podprzedziałów to $0{,}125;\,0{,}375;\,0{,}625;\,0{,}875$.
+\begin{table}[H]\centering
+	\begin{tabular}{rrrr}\toprule
+		$i$ & $x_i=(i+\frac12)h$ & $1+x_i^2$ & $f(x_i)=4/(1+x_i^2)$ \\\midrule
+		0 & 0{,}125 & 1{,}015625 & 3{,}938462 \\
+		1 & 0{,}375 & 1{,}140625 & 3{,}506849 \\
+		2 & 0{,}625 & 1{,}390625 & 2{,}876404 \\
+		3 & 0{,}875 & 1{,}765625 & 2{,}265487 \\\midrule
+		\multicolumn{3}{r}{Suma $\sum f(x_i)$} & 12{,}587202 \\
+		\multicolumn{3}{r}{$\pi\approx h\cdot\sum f(x_i)=0{,}25\cdot12{,}587202$} & \textbf{3{,}146800} \\\bottomrule
+	\end{tabular}
+	\caption{Ręczne obliczenie $\pi$ metodą punktu środkowego dla $N=4$.}
+	\label{tab:reczny}
+\end{table}
+Błąd wynosi ok. $5{,}2\cdot10^{-3}$, co mieści się w oszacowaniu~\eqref{eq:blad} ($h^2/3\approx2{,}1\cdot10^{-2}$).
+Przy dwóch wątkach wątek 0 sumuje $i=0,1$ (częściowa suma $7{,}445311$), a wątek 1 sumuje $i=2,3$ ($5{,}141891$);
+wątek główny dodaje obie sumy i mnoży przez $h$, otrzymując ten sam wynik.
+
+\subsection{Zrównoleglenie -- podział pracy i miary wydajności}
+Indeksy $0,\dots,N-1$ dzielimy na $p$ ciągłych bloków. Niech $q=\lfloor N/p\rfloor$ i $r=N\bmod p$; wątek $t$
+($t=0,\dots,p-1$) otrzymuje $q+1$ elementów, gdy $t<r$, a w przeciwnym razie $q$. Zapewnia to, że różnica
+obciążenia między wątkami wynosi co najwyżej jeden element.
+\begin{table}[H]\centering
+	\begin{tabular}{ccc}\toprule
+		Wątek $t$ & liczba elementów & zakres $[\text{begin},\text{end})$ \\\midrule
+		0 & 4 & $[0,4)$ \\ 1 & 3 & $[4,7)$ \\ 2 & 3 & $[7,10)$ \\\bottomrule
+	\end{tabular}
+	\caption{Przykład podziału dla $N=10$ i $p=3$ ($q=3$, $r=1$).}
+	\label{tab:podzial}
+\end{table}
+Do oceny skalowalności używamy przyspieszenia i efektywności:
+\begin{equation}
+	S(p)=\frac{t_1}{t_p},\qquad E(p)=\frac{S(p)}{p},
+	\label{eq:speedup}
+\end{equation}
+gdzie $t_p$ to czas przy $p$ wątkach. Prawo Amdahla \cite{amdahl} ogranicza przyspieszenie przez część sekwencyjną
+programu $s$ (u nas: tworzenie wątków, \texttt{join}, końcowe sumowanie):
+\begin{equation}
+	S(p)\le \frac{1}{s+\frac{1-s}{p}} \xrightarrow{p\to\infty} \frac1s .
+\end{equation}
+Dodatkowo realne przyspieszenie jest ograniczone liczbą rdzeni fizycznych/logicznych i częstotliwością zegara
+procesora (w tym obniżaniem jej przy pełnym obciążeniu).
+
+\subsection{Opis działania algorytmu (kroki)}
+\begin{enumerate}
+	\item Wczytaj $N$ i $p$ z linii poleceń; sprawdź ich poprawność.
+	\item Oblicz $h=1/N$, utwórz wektor wyników częściowych o długości $p$.
+	\item Zapisz zegar startu; dla każdego $t$ utwórz wątek wykonujący lambdę dla bloku $[b_t,e_t)$.
+	\item Każdy wątek sumuje $f((i+\tfrac12)h)$ w zmiennej lokalnej i zapisuje ją do swojego elementu wektora.
+	\item Wątek główny czeka (\texttt{join}) na wszystkie wątki, sumuje wyniki i mnoży przez $h$.
+	\item Zatrzymaj zegar; wypisz $\pi$, błąd $|\pi-\pi_{\text{ref}}|$ oraz czas.
+\end{enumerate}
+
+\subsection{Opisywane narzędzia}
+\paragraph*{Czat AI (duży model językowy).} Model językowy generuje tekst (w tym kod) na podstawie polecenia (\emph{promptu}).
+Nie \enquote{rozumie} programu jak człowiek: przewiduje prawdopodobne kontynuacje, dlatego może tworzyć kod wyglądający poprawnie,
+ale zawierający błędy. Wynik zależy od precyzji promptu, a odpowiedzi trzeba weryfikować (kompilacja, testy, drugi czat).
+\paragraph*{GitHub Copilot a czat.} Copilot działa wewnątrz edytora, widzi otwarte pliki i uzupełnia kod w kontekście projektu;
+czat prowadzi swobodną rozmowę, lepiej tłumaczy i dyskutuje, ale nie widzi plików projektu, dopóki ich nie wklejymy.
+\paragraph*{\texttt{std::thread}/pthread.} Klasa \texttt{std::thread} (nagłówek \texttt{<thread>}) jest w systemach POSIX
+implementowana na bazie biblioteki pthread \cite{cppthread,butenhof}, stąd konieczność linkowania z flagą \texttt{-pthread}.
+\paragraph*{Pozostałe.} Python z biblioteką matplotlib \cite{hunter,matplotlib} (automatyzacja testów i wykresy),
+Doxygen \cite{doxygen} (dokumentacja kodu), Git i GitHub \cite{git,github} (wersjonowanie).

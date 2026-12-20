@@ -1,0 +1,322 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{burden}{book}{}{}
+      \name{author}{3}{}{%
+        {{hash=087f2271a0786e7c8db8fd33785aed18}{%
+           family={Burden},
+           familyi={B\bibinitperiod},
+           given={Richard\bibnamedelima L.},
+           giveni={R\bibinitperiod\bibinitdelim L\bibinitperiod}}}%
+        {{hash=4204928ced965b41fb12c0ed6d636f41}{%
+           family={Faires},
+           familyi={F\bibinitperiod},
+           given={J.\bibnamedelimi Douglas},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=11997aae677e6481e19bb46513bcc504}{%
+           family={Burden},
+           familyi={B\bibinitperiod},
+           given={Annette\bibnamedelima M.},
+           giveni={A\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Boston}%
+      }
+      \list{publisher}{1}{%
+        {Cengage Learning}%
+      }
+      \strng{namehash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{fullhash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{fullhashraw}{e719a6e443b092afa3205d3e8522b075}
+      \strng{bibnamehash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{authorbibnamehash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{authornamehash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{authorfullhash}{e719a6e443b092afa3205d3e8522b075}
+      \strng{authorfullhashraw}{e719a6e443b092afa3205d3e8522b075}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{10}
+      \field{title}{Numerical Analysis}
+      \field{year}{2015}
+    \endentry
+    \entry{williams}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=497c5804c01683eb601dd96d50e19909}{%
+           family={Williams},
+           familyi={W\bibinitperiod},
+           given={Anthony},
+           giveni={A\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Shelter Island}%
+      }
+      \list{publisher}{1}{%
+        {Manning Publications}%
+      }
+      \strng{namehash}{497c5804c01683eb601dd96d50e19909}
+      \strng{fullhash}{497c5804c01683eb601dd96d50e19909}
+      \strng{fullhashraw}{497c5804c01683eb601dd96d50e19909}
+      \strng{bibnamehash}{497c5804c01683eb601dd96d50e19909}
+      \strng{authorbibnamehash}{497c5804c01683eb601dd96d50e19909}
+      \strng{authornamehash}{497c5804c01683eb601dd96d50e19909}
+      \strng{authorfullhash}{497c5804c01683eb601dd96d50e19909}
+      \strng{authorfullhashraw}{497c5804c01683eb601dd96d50e19909}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{2}
+      \field{title}{C++ Concurrency in Action}
+      \field{year}{2019}
+    \endentry
+    \entry{amdahl}{inproceedings}{}{}
+      \name{author}{1}{}{%
+        {{hash=9d4382f1500ff84c4eca531179c994c7}{%
+           family={Amdahl},
+           familyi={A\bibinitperiod},
+           given={Gene\bibnamedelima M.},
+           giveni={G\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+      }
+      \strng{namehash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{fullhash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{fullhashraw}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{bibnamehash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{authorbibnamehash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{authornamehash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{authorfullhash}{9d4382f1500ff84c4eca531179c994c7}
+      \strng{authorfullhashraw}{9d4382f1500ff84c4eca531179c994c7}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the AFIPS Spring Joint Computer Conference}
+      \field{title}{Validity of the single processor approach to achieving large scale computing capabilities}
+      \field{year}{1967}
+      \field{pages}{483\bibrangedash 485}
+      \range{pages}{3}
+    \endentry
+    \entry{cppthread}{online}{}{}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labeltitlesource}{title}
+      \field{title}{std::thread -- dokumentacja biblioteki standardowej C++ (cppreference)}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://en.cppreference.com/w/cpp/thread/thread
+      \endverb
+      \verb{url}
+      \verb https://en.cppreference.com/w/cpp/thread/thread
+      \endverb
+    \endentry
+    \entry{butenhof}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=f5ce766b85ced6b803f7bc83bdfc5ef6}{%
+           family={Butenhof},
+           familyi={B\bibinitperiod},
+           given={David\bibnamedelima R.},
+           giveni={D\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Reading}%
+      }
+      \list{publisher}{1}{%
+        {Addison-Wesley}%
+      }
+      \strng{namehash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{fullhash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{fullhashraw}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{bibnamehash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{authorbibnamehash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{authornamehash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{authorfullhash}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \strng{authorfullhashraw}{f5ce766b85ced6b803f7bc83bdfc5ef6}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{title}{Programming with POSIX Threads}
+      \field{year}{1997}
+    \endentry
+    \entry{hunter}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=a2f53dcc6bb05a06b8ad94176f80fe26}{%
+           family={Hunter},
+           familyi={H\bibinitperiod},
+           given={John\bibnamedelima D.},
+           giveni={J\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+      }
+      \strng{namehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{fullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{fullhashraw}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{bibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorbibnamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authornamehash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorfullhash}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \strng{authorfullhashraw}{a2f53dcc6bb05a06b8ad94176f80fe26}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computing in Science \& Engineering}
+      \field{number}{3}
+      \field{title}{Matplotlib: A 2D Graphics Environment}
+      \field{volume}{9}
+      \field{year}{2007}
+      \field{pages}{90\bibrangedash 95}
+      \range{pages}{6}
+    \endentry
+    \entry{matplotlib}{online}{}{}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labeltitlesource}{title}
+      \field{title}{Matplotlib: Visualization with Python}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://matplotlib.org
+      \endverb
+      \verb{url}
+      \verb https://matplotlib.org
+      \endverb
+    \endentry
+    \entry{doxygen}{online}{}{}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labeltitlesource}{title}
+      \field{title}{Doxygen -- generator dokumentacji kodu źródłowego}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.doxygen.nl
+      \endverb
+      \verb{url}
+      \verb https://www.doxygen.nl
+      \endverb
+    \endentry
+    \entry{git}{online}{}{}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labeltitlesource}{title}
+      \field{title}{Git -- rozproszony system kontroli wersji}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://git-scm.com
+      \endverb
+      \verb{url}
+      \verb https://git-scm.com
+      \endverb
+    \endentry
+    \entry{github}{online}{}{}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labeltitlesource}{title}
+      \field{title}{GitHub}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://github.com
+      \endverb
+      \verb{url}
+      \verb https://github.com
+      \endverb
+    \endentry
+    \entry{gcc}{online}{}{}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labeltitlesource}{title}
+      \field{title}{GCC, the GNU Compiler Collection}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://gcc.gnu.org
+      \endverb
+      \verb{url}
+      \verb https://gcc.gnu.org
+      \endverb
+    \endentry
+    \entry{pysubprocess}{online}{}{}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{title}{Python: moduł subprocess}
+      \field{urlday}{20}
+      \field{urlmonth}{12}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://docs.python.org/3/library/subprocess.html
+      \endverb
+      \verb{url}
+      \verb https://docs.python.org/3/library/subprocess.html
+      \endverb
+    \endentry
+    \entry{www2}{online}{}{}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{title}{Strona internetowa TexLive}
+      \field{urlday}{8}
+      \field{urlmonth}{10}
+      \field{urlyear}{2022}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.tug.org/texlive/acquire-netinstall.html
+      \endverb
+      \verb{url}
+      \verb https://www.tug.org/texlive/acquire-netinstall.html
+      \endverb
+    \endentry
+    \entry{www3}{online}{}{}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{title}{Strona internetowa TeXstudio}
+      \field{urlday}{8}
+      \field{urlmonth}{10}
+      \field{urlyear}{2022}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://www.texstudio.org
+      \endverb
+      \verb{url}
+      \verb https://www.texstudio.org
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

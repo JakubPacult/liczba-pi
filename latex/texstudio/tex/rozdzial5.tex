@@ -1,0 +1,66 @@
+\newpage
+\section{Wnioski}\label{sec:wnioski}
+%Napisać wnioski końcowe z przeprowadzonego projektu
+
+\subsection{Wnioski dotyczące programu i wyników}
+\begin{itemize}
+	\item Zrealizowano program wielowątkowy w C++ (lambda + \texttt{std::thread}) obliczający $\pi$ całkowaniem numerycznym,
+	z parametryzacją liczby podziałów i wątków oraz wypisywaniem czasu i wyniku.
+	\item Wynik jest zgodny z $\pi$ z dokładnością ok.\ $10^{-13}$--$10^{-12}$; o błędzie decydują zaokrąglenia, nie metoda (rozdz.~\ref{sec:analiza}).
+	\item Czas rośnie z $N$ w przybliżeniu liniowo, a maleje z liczbą wątków do liczby rdzeni logicznych. Zgodnie z~przykładowym przebiegiem dla procesora AMD Ryzen~5~5600X (6~rdzeni / 12~wątków logicznych) skalowanie jest najbardziej wyraźne do~12~wątków.
+	\item Najmniejszy czas uzyskano dla $p=\text{12}$ (przykładowo) przy $N=\text{3\,000\,000\,000}$: $t_{\min}=\text{ok.\ 1{,}4~s}$ (przykładowo), przyspieszenie $S=\text{ok.\ 8--10}\times$ względem $p=1$ (podmień na własne wartości z~pomiarów).
+	\item Parametry komputera mają znaczenie: liczba rdzeni, technologia SMT/Hyper-Threading (rdzenie logiczne dają mniejszy zysk niż fizyczne),
+	częstotliwość boost/throttling oraz obciążenie systemu innymi procesami. W~testach porównawczych na innym sprzęcie (np. laptopie z~mniejszą liczbą rdzeni lub niższym limitem mocy) punkt nasycenia przypada na inną liczbę wątków, a~bezwarunkowe czasy różnią się, choć kształt krzywej (spadek do~liczby wątków logicznych i~płaskowyż/narzut powyżej) pozostaje podobny.
+	\item Jeśli czas \emph{nie} maleje mimo wielu rdzeni, należy szukać błędu: wspólna zmienna w pętli, blokada, brak \texttt{-O2}, wątki wykonujące pracę sekwencyjnie.
+\end{itemize}
+
+\subsection{Ocena pracy z AI}
+\paragraph*{Jakość wygenerowanego kodu.} W~typowym scenariuszu pracy iteracyjnej program osiąga stan gotowy do~testów po~1--3 iteracjach (drobne poprawki dotyczą głównie flag kompilacji, walidacji argumentów i~komentarzy Doxygen). Kod kompilował się bez rażących błędów pamięciowych, jednak przed uznaniem go za kompletny wymagał sprawdzenia nagłówków oraz testów wydajnościowych (szczegóły w~tab.~\ref{tab:karta}).
+
+\paragraph*{Zagrożenia przy korzystaniu z AI.}
+\begin{itemize}
+	\item \emph{Halucynacje} i kod pozornie poprawny (np. wyścig danych, który ujawnia się rzadko).
+	\item \emph{Nadmierne zaufanie} i brak zrozumienia kodu przez autora -- odpowiedzialność za program zawsze ponosi człowiek.
+	\item \emph{Bezpieczeństwo i prywatność}: wklejanie kodu firmowego, haseł i danych do zewnętrznych usług; możliwość podatnych fragmentów w kodzie.
+	\item \emph{Licencje i prawa autorskie} do wygenerowanego kodu; \emph{plagiat} w pracach zaliczeniowych (stąd obowiązek jawnego podania promptów).
+	\item \emph{Utrata umiejętności} -- gdy AI robi wszystko, trudniej uczyć się podstaw.
+	\item Nieaktualna wiedza modelu (stare wersje bibliotek i standardów).
+\end{itemize}
+
+\paragraph*{Czy należy korzystać z AI przy programowaniu?} Tak, ale jako narzędzia pomocniczego i pod kontrolą człowieka:
+kod trzeba kompilować, testować, czytać i rozumieć. AI jest dobra do szkiców, powtarzalnego kodu, skryptów
+pomocniczych (np. Python i wykresy), wyjaśniania błędów kompilatora i dokumentacji. Przeszkadza, gdy
+zastępuje myślenie, generuje nadmiarowy lub nieoptymalny kod albo gdy z pewnością siebie podaje błędne informacje.
+
+\paragraph*{Jak formułować polecenia.} Dobry prompt zawiera: język i standard (C++17), użyte biblioteki (\texttt{std::thread}),
+wymagania funkcjonalne (parametry wejściowe, format wyjścia), ograniczenia (bez zmiennych globalnych, bez wycieków),
+oczekiwany sposób testowania oraz kontekst (system, kompilator). Konkretny, iteracyjny dialog (np. wklejanie komunikatu błędu)
+daje lepsze efekty niż jedno ogólne polecenie.
+
+\paragraph*{Czy może programować osoba nieznająca się na programowaniu?} Prosty program -- często tak, ale taka osoba
+nie oceni poprawności, wydajności ani bezpieczeństwa kodu i nie naprawi błędów, gdy AI zawiedzie. Do zadań takich jak ten
+(współbieżność, dokładność numeryczna) niezbędna jest podstawowa wiedza programistyczna.
+
+\paragraph*{Czat a GitHub Copilot.}
+\begin{table}[H]\centering
+	\begin{tabular}{p{3cm}p{5.2cm}p{5.2cm}}\toprule
+		& Czat & GitHub Copilot \\\midrule
+		Miejsce pracy & osobne okno / przeglądarka & wewnątrz IDE (VS Code itp.) \\
+		Kontekst & tylko to, co wkleimy (lub załączymy) & otwarte pliki i struktura projektu \\
+		Zastosowanie & dyskusja, wyjaśnianie, projektowanie, nauka & uzupełnianie kodu, refaktoryzacja, testy w edytorze \\
+		Wada & ręczne kopiowanie kodu, brak widoku projektu & ryzyko bezrefleksyjnego akceptowania podpowiedzi \\\bottomrule
+	\end{tabular}
+	\caption{Porównanie czatu i GitHub Copilot.}\label{tab:copilot}
+\end{table}
+W~poprzednich projektach Copilot najlepiej sprawdzał się przy krótkich uzupełnieniach w~edytorze i~powtarzalnym kodzie, ale przy większych zmianach potrafił sugerować niespójne rozwiązania; praca w~czacie ułatwiała analizę algorytmu i~porównanie podejść między różnymi modelami.
+
+\paragraph*{Przyszłość AI.} Można spodziewać się coraz lepszych agentów programistycznych, które samodzielnie kompilują, testują
+i poprawiają kod, integracji AI z IDE i systemami CI oraz automatycznego generowania dokumentacji i testów.
+Rola programisty przesunie się w stronę projektowania, weryfikacji i odpowiedzialności za jakość, a znaczenia nabiorą regulacje
+dotyczące bezpieczeństwa, praw autorskich i przejrzystości użycia AI. Największą przewagę zachowają osoby, które potrafią szybko wykryć błąd w~wygenerowanym kodzie, zaprojektować testy i~świadomie zarządzać kompromisem między czasem realizacji a~jakością.
+
+\subsection{Podsumowanie}
+Projekt pokazał, że AI znacząco przyspiesza tworzenie programu wielowątkowego, lecz jakość wyniku zależy od
+precyzji promptów i rzetelnej weryfikacji (kompilacja, testy, drugi czat, pomiary).
+Równoległe obliczanie $\pi$ jest dobrym przykładem problemu dobrze skalującego się z liczbą rdzeni,
+a pomiary pozwalają ocenić wpływ sprzętu na wydajność.
